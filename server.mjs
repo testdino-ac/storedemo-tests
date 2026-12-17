@@ -50,7 +50,9 @@ async function api(req, res, path) {
   const me = users.get((req.headers.authorization ?? '').replace('Bearer ', ''));
   if (!me) return send(res, 401, { success: false, message: 'Token Missing' });
   if (path === '/me') return send(res, 200, { data: { data: { ...publicUser(me), orders: me.orders.map(o => orders.get(o)) } } });
-  if (path === '/address' && req.method === 'POST') { me.address.push(withId(data.address)); return send(res, 200, { success: true, address: me.address }); }
+  if (path === '/address' && req.method === 'POST') {
+    if (!/^\d{5}$/.test(data.address.zipCode)) return send(res, 400, { success: false, message: 'Enter a 5-digit ZIP code' });
+    me.address.push(withId(data.address)); return send(res, 200, { success: true, address: me.address }); }
   if (path === '/updateAddress') { me.address = me.address.map(a => (a._id === data.id ? { ...withId(data), _id: a._id } : a)); return send(res, 200, { success: true }); }
   if (path.startsWith('/address/')) { me.address = me.address.filter(a => a._id !== path.slice(9)); return send(res, 200, { success: true }); }
   if (path === '/cart') {
