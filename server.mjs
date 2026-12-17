@@ -45,6 +45,7 @@ async function api(req, res, path) {
   if (path === '/login') {
     const u = byEmail(data.email);
     if (!u || u.password !== data.password) return send(res, 401, { success: false, message: 'Invalid credentials' });
+    if (!u.verified) return send(res, 403, { success: false, message: 'Verify your email first' });
     return send(res, 200, { success: true, user: { ...publicUser(u), token: u.token } });
   }
   const me = users.get((req.headers.authorization ?? '').replace('Bearer ', ''));
