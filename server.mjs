@@ -16,8 +16,8 @@ const id = () => randomBytes(12).toString('hex');
 
 const users = new Map(); // token -> user
 const orders = new Map();
-const addUser = ({ firstname, lastname, email, password, address = [] }) => {
-  const user = { _id: id(), token: id() + id(), firstname, lastname, email, password, contactNumber: '', address, orders: [] };
+const addUser = ({ firstname, lastname, email, password, address = [], verified = false }) => {
+  const user = { _id: id(), token: id() + id(), firstname, lastname, email, password, contactNumber: '', address, verified, orders: [] };
   users.set(user.token, user);
   return user;
 };
@@ -25,7 +25,7 @@ const withId = a => ({ ...a, _id: id(), firstName: a.firstName ?? a.firstname, f
 for (const [firstname, lastname] of [['Dana', 'Reed'], ['Sam', 'Ortiz'], ['Mia', 'Chen'], ['Lee', 'Novak']]) {
   const email = `${firstname.toLowerCase()}@example.com`;
   addUser({
-    firstname, lastname, email, password: 'demo-store-1',
+    firstname, lastname, email, password: 'demo-store-1', verified: true,
     address: [withId({ firstname, email, street: '12 Harbor Street', city: 'Portland', state: 'Oregon', zipCode: '97201', country: 'United States' })],
   });
 }
