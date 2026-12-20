@@ -43,7 +43,7 @@ const cartView = (cart, d) => {
   });
   const subtotal = items.reduce((s, i) => s + i.line, 0);
   const shipping = subtotal === 0 || subtotal >= 500 ? 0 : 15;
-  const off = !d ? 0 : Math.min(subtotal, d.type === 'percent' ? Math.round(subtotal * d.value) / 100 : d.value);
+  const off = !d ? 0 : Math.min(subtotal, d.type === 'percent' ? Math.round(subtotal * d.value / 100) : d.value);
   const discount = d ? { code: d.code, amount: off } : null;
   return { items, subtotal, shipping, discount, total: subtotal - off + shipping };
 };
