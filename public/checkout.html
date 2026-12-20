@@ -33,7 +33,9 @@ import { api, header, money } from '/app.js';
 const user = await header();
 if (!user) location.href = '/login?next=/checkout';
 const $ = s => document.querySelector(s);
+let shownTotal;
 const render = cart => {
+  shownTotal = cart.total;
   $('#items').innerHTML = cart.items.map(i => `<div class="row"><span>${i.qty} × ${i.name}</span><span>${money(i.line)}</span></div>`).join('');
   $('#subtotal').textContent = money(cart.subtotal);
   $('#shipping').textContent = cart.shipping ? money(cart.shipping) : 'Free';
@@ -62,12 +64,17 @@ $('#discount-form').addEventListener('submit', async e => {
 $('#discount-remove').addEventListener('click', async () => render(await api('/discount/remove', {})));
 document.querySelector('#ship').addEventListener('submit', async e => {
   e.preventDefault();
+  const button = e.target.querySelector('button');
+  if (button.disabled) return;
+  button.disabled = true;
+  $('#err').textContent = '';
   try {
-    const { orderId, total } = await api('/order', {});
+    const { orderId, total } = await api('/order', { total: shownTotal });
     document.querySelector('main').innerHTML = `<h1>Thank you!</h1><p class="ok" role="status">Order ${orderId} placed. You paid ${money(total)}.</p>`;
   } catch (err) {
     $('#err').textContent = err.message;
-    render(await api('/cart')); // e.g. a discount that expired was dropped
+    button.disabled = false;
+    render(await api('/cart')); // e.g. a discount that expired was dropped, or the cart changed in another tab
   }
 });
 </script>

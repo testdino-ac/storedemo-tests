@@ -22,7 +22,11 @@ const session = (req, res) => {
   }
   return sessions.get(id);
 };
-const body = async req => { let s = ''; for await (const c of req) s += c; return s ? JSON.parse(s) : {}; };
+const badRequest = () => Object.assign(new Error('Invalid request'), { status: 400 });
+const body = async req => {
+  let s = ''; for await (const c of req) s += c;
+  try { return s ? JSON.parse(s) : {}; } catch { throw badRequest(); }
+};
 const send = (res, status, data) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); };
 
 // Re-read on each lookup so edits to discounts.json apply without a restart.
@@ -44,7 +48,8 @@ const cartView = (cart, d) => {
   const subtotal = items.reduce((s, i) => s + i.line, 0);
   const shipping = subtotal === 0 || subtotal >= 500 ? 0 : 15;
   const off = !d ? 0 : Math.min(subtotal, d.type === 'percent' ? Math.round(subtotal * d.value) / 100 : d.value);
-  const discount = d ? { code: d.code, amount: off } : null;
+  // A code waits in the session while the cart is empty, but only shows once there is something to discount.
+  const discount = d && items.length ? { code: d.code, amount: off } : null;
   return { items, subtotal, shipping, discount, total: subtotal - off + shipping };
 };
 
@@ -64,7 +69,9 @@ async function api(req, res, path) {
   if (path === '/me') return send(res, 200, { user: s.user, count: Object.values(s.cart).reduce((a, b) => a + b, 0) });
   if (path === '/cart' && req.method === 'GET') return send(res, 200, cartView(s.cart, s.discount));
   if (path === '/discount' && req.method === 'POST') {
-    const { discount, error } = await findDiscount((await body(req)).code);
+    const { code } = await body(req);
+    if (!Object.keys(s.cart).length) return send(res, 400, { error: 'Add something to your cart before applying a code' });
+    const { discount, error } = await findDiscount(code);
     if (error) return send(res, 400, { error });
     s.discount = discount;
     return send(res, 200, cartView(s.cart, s.discount));
@@ -76,11 +83,14 @@ async function api(req, res, path) {
   if (path === '/cart' && req.method === 'POST') {
     const { id, qty } = await body(req);
     if (!products.some(p => p.id === id)) return send(res, 404, { error: 'No such product' });
-    if (qty === undefined) s.cart[id] = (s.cart[id] ?? 0) + 1;
-    else s.cart[id] = Number(qty);
+    const n = qty === undefined ? (s.cart[id] ?? 0) + 1 : Number(qty);
+    if (!Number.isInteger(n) || n < 0) return send(res, 400, { error: 'Enter a whole number of 0 or more' });
+    if (n === 0) delete s.cart[id];
+    else s.cart[id] = n;
     return send(res, 200, cartView(s.cart, s.discount));
   }
   if (path === '/order' && req.method === 'POST') {
+    const { total } = await body(req);
     if (!s.user) return send(res, 401, { error: 'Sign in to place an order' });
     // Re-check the code at order time: it may have expired since it was applied.
     if (s.discount) {
@@ -90,6 +100,8 @@ async function api(req, res, path) {
     }
     const view = cartView(s.cart, s.discount);
     if (!view.items.length) return send(res, 400, { error: 'Your cart is empty' });
+    // The cart or code may have changed in another tab: only charge the total the shopper saw.
+    if (total !== view.total) return send(res, 409, { error: 'Your order changed. Check the new total and place the order again.' });
     s.cart = {};
     s.discount = null;
     return send(res, 200, { orderId: 'ORD-' + randomBytes(3).toString('hex').toUpperCase(), total: view.total });
@@ -107,6 +119,7 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': types[extname(file)] ?? 'text/plain', 'cache-control': 'no-cache' });
     res.end(data);
   } catch (e) {
+    if (e.status) return send(res, e.status, { error: e.message });
     if (e.code === 'ENOENT' || e.code === 'EISDIR') { res.writeHead(404).end('Not found'); return; }
     send(res, 500, { error: String(e) });
   }

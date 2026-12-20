@@ -7,6 +7,7 @@
 <section class="panel">
   <div id="items"></div>
   <div class="row"><span>Subtotal</span><span id="subtotal"></span></div>
+  <p class="error" role="alert" id="err"></p>
   <p><a href="/checkout"><button>Checkout</button></a></p>
 </section>
 </main>
@@ -16,11 +17,20 @@ await header();
 function render(cart) {
   document.querySelector('#items').innerHTML = cart.items.length ? cart.items.map(i => `
     <div class="row"><span>${i.name}</span>
-      <label style="flex-direction:row;align-items:center;margin:0">Quantity <input type="number" value="${i.qty}" data-id="${i.id}" aria-label="Quantity of ${i.name}"></label>
+      <label style="flex-direction:row;align-items:center;margin:0">Quantity <input type="number" min="0" step="1" value="${i.qty}" data-id="${i.id}" aria-label="Quantity of ${i.name}"></label>
       <span>${money(i.line)}</span></div>`).join('') : '<p class="empty">Your cart is empty.</p>';
   document.querySelector('#subtotal').textContent = money(cart.subtotal);
 }
-document.querySelector('#items').addEventListener('change', async e => render(await api('/cart', { id: e.target.dataset.id, qty: e.target.value })));
+document.querySelector('#items').addEventListener('change', async e => {
+  const err = document.querySelector('#err');
+  err.textContent = '';
+  try {
+    render(await api('/cart', { id: e.target.dataset.id, qty: e.target.value }));
+  } catch (error) {
+    err.textContent = error.message;
+    render(await api('/cart'));
+  }
+});
 render(await api('/cart'));
 </script>
 </body>
