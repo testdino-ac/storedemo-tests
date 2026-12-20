@@ -1,0 +1,14 @@
+{
+  "name": "store-checkout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@testdino/playwright": "2.12.0",
+    "@types/node": "26.6.12"
+  }
+}

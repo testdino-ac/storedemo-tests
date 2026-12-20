@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Products · Demo Store</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main>
+<h1>Products</h1>
+<form class="search" role="search">
+  <input type="search" name="q" aria-label="Search products" placeholder="Search products">
+  <button>Search</button>
+</form>
+<div class="grid" id="grid"></div>
+<p class="empty" id="none" hidden>No products found.</p>
+</main>
+<script type="module">
+import { api, header, money } from '/app.js';
+await header();
+const grid = document.querySelector('#grid');
+async function show(q = '') {
+  const list = await api('/products?q=' + encodeURIComponent(q));
+  document.querySelector('#none').hidden = list.length > 0;
+  grid.innerHTML = list.map(p => `
+    <article class="card" aria-label="${p.name}">
+      <img src="/img/${p.image}" alt="${p.name}">
+      <h2>${p.name}</h2>
+      <span class="price">${money(p.price)}</span>
+      <button data-id="${p.id}">Add to cart</button>
+    </article>`).join('');
+}
+grid.addEventListener('click', async e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  await api('/cart', { id });
+  e.target.textContent = 'Added';
+  const { count } = await api('/me');
+  document.querySelector('a[href="/cart"]').textContent = `Cart (${count})`;
+});
+document.querySelector('form').addEventListener('submit', e => { e.preventDefault(); show(new FormData(e.target).get('q')); });
+show();
+</script>
+</body>
+</html>

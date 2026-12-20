@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout · Demo Store</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main>
+<h1>Checkout</h1>
+<div class="two">
+  <form class="panel" id="ship">
+    <h2>Shipping</h2>
+    <label>Full name <input name="name" required></label>
+    <label>Address <input name="address" required></label>
+    <p class="error" role="alert" id="err"></p>
+    <button>Place order</button>
+  </form>
+  <section class="panel" aria-label="Order summary">
+    <h2>Order summary</h2>
+    <div id="items"></div>
+    <div class="row"><span>Subtotal</span><span id="subtotal"></span></div>
+    <div class="row"><span>Shipping</span><span id="shipping"></span></div>
+    <div class="row total"><span>Total</span><span id="total" data-testid="order-total"></span></div>
+  </section>
+</div>
+</main>
+<script type="module">
+import { api, header, money } from '/app.js';
+const user = await header();
+if (!user) location.href = '/login?next=/checkout';
+const cart = await api('/cart');
+document.querySelector('#items').innerHTML = cart.items.map(i => `<div class="row"><span>${i.qty} × ${i.name}</span><span>${money(i.line)}</span></div>`).join('');
+document.querySelector('#subtotal').textContent = money(cart.subtotal);
+document.querySelector('#shipping').textContent = cart.shipping ? money(cart.shipping) : 'Free';
+document.querySelector('#total').textContent = money(cart.total);
+document.querySelector('#ship').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const { orderId, total } = await api('/order', {});
+    document.querySelector('main').innerHTML = `<h1>Thank you!</h1><p class="ok" role="status">Order ${orderId} placed. You paid ${money(total)}.</p>`;
+  } catch (err) { document.querySelector('#err').textContent = err.message; }
+});
+</script>
+</body>
+</html>

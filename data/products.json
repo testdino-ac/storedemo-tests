@@ -1,0 +1,11 @@
+[
+  { "id": "laptop", "name": "Aero 14 Laptop", "price": 1199, "image": "laptop.png", "category": "Computers" },
+  { "id": "tablet", "name": "Slate 11 Tablet", "price": 549, "image": "tablet.webp", "category": "Computers" },
+  { "id": "phone", "name": "Nova 5G Phone", "price": 699, "image": "phone.webp", "category": "Phones" },
+  { "id": "watch", "name": "Pulse Smart Watch", "price": 249, "image": "watch.webp", "category": "Wearables" },
+  { "id": "speaker", "name": "Boom Bluetooth Speaker", "price": 89, "image": "speaker.png", "category": "Audio" },
+  { "id": "mic", "name": "Studio USB Microphone", "price": 129, "image": "mic.png", "category": "Audio" },
+  { "id": "mouse", "name": "Glide Wireless Mouse", "price": 39, "image": "mouse.webp", "category": "Accessories" },
+  { "id": "projector", "name": "Beam Mini Projector", "price": 329, "image": "projector.webp", "category": "Home" },
+  { "id": "router", "name": "Mesh Wi-Fi Router", "price": 179, "image": "router.webp", "category": "Home" }
+]
