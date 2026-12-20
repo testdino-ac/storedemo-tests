@@ -26,3 +26,10 @@ label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; margi
 .error { color: #b42318; font-weight: 500; }
 .ok { color: #067647; font-weight: 600; }
 .empty { color: #5b6477; }
+.discount { margin-top: 16px; }
+.discount label { margin-bottom: 6px; }
+.discount-field { display: flex; gap: 8px; }
+.discount-field input { flex: 1; min-width: 0; }
+.discount-applied { margin-top: 16px; color: #067647; }
+.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+[hidden] { display: none !important; }

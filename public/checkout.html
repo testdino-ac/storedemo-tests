@@ -16,8 +16,15 @@
     <h2>Order summary</h2>
     <div id="items"></div>
     <div class="row"><span>Subtotal</span><span id="subtotal"></span></div>
+    <div class="row" id="discount-row" hidden><span id="discount-label"></span><span id="discount" data-testid="order-discount"></span></div>
     <div class="row"><span>Shipping</span><span id="shipping"></span></div>
     <div class="row total"><span>Total</span><span id="total" data-testid="order-total"></span></div>
+    <form class="discount" id="discount-form">
+      <label for="discount-code">Discount code</label>
+      <div class="discount-field"><input id="discount-code" name="code" autocomplete="off"><button>Apply</button></div>
+      <p class="error" role="alert" id="discount-err"></p>
+    </form>
+    <p class="discount-applied" id="discount-applied" hidden><span id="discount-applied-text"></span> <button type="button" class="link" id="discount-remove">Remove</button></p>
   </section>
 </div>
 </main>
@@ -25,17 +32,42 @@
 import { api, header, money } from '/app.js';
 const user = await header();
 if (!user) location.href = '/login?next=/checkout';
-const cart = await api('/cart');
-document.querySelector('#items').innerHTML = cart.items.map(i => `<div class="row"><span>${i.qty} × ${i.name}</span><span>${money(i.line)}</span></div>`).join('');
-document.querySelector('#subtotal').textContent = money(cart.subtotal);
-document.querySelector('#shipping').textContent = cart.shipping ? money(cart.shipping) : 'Free';
-document.querySelector('#total').textContent = money(cart.total);
+const $ = s => document.querySelector(s);
+const render = cart => {
+  $('#items').innerHTML = cart.items.map(i => `<div class="row"><span>${i.qty} × ${i.name}</span><span>${money(i.line)}</span></div>`).join('');
+  $('#subtotal').textContent = money(cart.subtotal);
+  $('#shipping').textContent = cart.shipping ? money(cart.shipping) : 'Free';
+  $('#total').textContent = money(cart.total);
+  const d = cart.discount;
+  $('#discount-row').hidden = $('#discount-applied').hidden = !d;
+  $('#discount-form').hidden = !!d;
+  if (d) {
+    $('#discount-label').textContent = `Discount (${d.code})`;
+    $('#discount').textContent = '−' + money(d.amount);
+    $('#discount-applied-text').textContent = `Code ${d.code} applied.`;
+  }
+};
+render(await api('/cart'));
+$('#discount-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = e.target.code.value.trim();
+  $('#discount-err').textContent = '';
+  if (!code) { $('#discount-err').textContent = 'Enter a discount code'; return; }
+  try {
+    render(await api('/discount', { code }));
+    e.target.reset();
+  } catch (err) { $('#discount-err').textContent = err.message; }
+});
+$('#discount-remove').addEventListener('click', async () => render(await api('/discount/remove', {})));
 document.querySelector('#ship').addEventListener('submit', async e => {
   e.preventDefault();
   try {
     const { orderId, total } = await api('/order', {});
     document.querySelector('main').innerHTML = `<h1>Thank you!</h1><p class="ok" role="status">Order ${orderId} placed. You paid ${money(total)}.</p>`;
-  } catch (err) { document.querySelector('#err').textContent = err.message; }
+  } catch (err) {
+    $('#err').textContent = err.message;
+    render(await api('/cart')); // e.g. a discount that expired was dropped
+  }
 });
 </script>
 </body>
