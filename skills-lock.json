@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "playwright-skill": {
+      "commit": "0560e624476a14b9e5de2a25ebc71a22cdc8a3fc",
+      "computedHash": "6df5991dcb229b17bb9926d8601533e96d14c38464074424ac29ebdf21c828fc",
+      "skillPath": "SKILL.md",
+      "source": "testdino-hq/playwright-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
