@@ -43,6 +43,14 @@ test('an expired code is rejected', async ({ page }) => {
   await expect(page.getByTestId('order-total')).toHaveText('$264.00');
 });
 
+test('HOLIDAY15 is rejected as expired after 2026-12-20', async ({ page }) => {
+  await checkoutWithWatch(page);
+  await applyCode(page, 'HOLIDAY15');
+  await expect(page.getByRole('alert').filter({ hasText: 'expired' })).toHaveText('That discount code has expired');
+  await expect(page.getByTestId('order-discount')).toBeHidden();
+  await expect(page.getByTestId('order-total')).toHaveText('$264.00');
+});
+
 test('an unknown code is rejected', async ({ page }) => {
   await checkoutWithWatch(page);
   await applyCode(page, 'NOPE');
