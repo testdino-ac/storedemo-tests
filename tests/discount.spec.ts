@@ -22,6 +22,7 @@ test('a percent code shows the discount and the new total', async ({ page }) => 
   await expect(summary.getByText('Discount (SAVE10)')).toBeVisible();
   await expect(page.getByTestId('order-discount')).toHaveText('−$24.90');
   await expect(page.getByTestId('order-total')).toHaveText('$239.10');
+  await expect(page.getByTestId('order-total')).toHaveCSS('color', 'rgb(6, 118, 71)');
 });
 
 test('the order charges the discounted total', async ({ page }) => {
@@ -56,4 +57,5 @@ test('removing a code restores the total', async ({ page }) => {
   await page.getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByTestId('order-discount')).toBeHidden();
   await expect(page.getByTestId('order-total')).toHaveText('$264.00');
+  await expect(page.getByTestId('order-total')).toHaveCSS('color', 'rgb(29, 35, 48)');
 });

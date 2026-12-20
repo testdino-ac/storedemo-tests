@@ -38,6 +38,7 @@ const render = cart => {
   $('#subtotal').textContent = money(cart.subtotal);
   $('#shipping').textContent = cart.shipping ? money(cart.shipping) : 'Free';
   $('#total').textContent = money(cart.total);
+  $('#total').classList.toggle('discounted', !!cart.discount);
   const d = cart.discount;
   $('#discount-row').hidden = $('#discount-applied').hidden = !d;
   $('#discount-form').hidden = !!d;
