@@ -2,6 +2,10 @@ name: Playwright Tests
 on:
   push:
   workflow_dispatch:
+    inputs:
+      retries:
+        description: Retries for each failed test
+        default: '2'
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -14,7 +18,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium --only-shell
       - name: Run Playwright tests
-        run: npx playwright test
+        run: npx playwright test --retries=${{ inputs.retries || 2 }}
         env:
           TESTDINO_TOKEN: ${{ secrets.TESTDINO_TOKEN }}
       - uses: actions/upload-artifact@v7

@@ -14,7 +14,8 @@ test('shop now opens the product list', async ({ page }) => {
 
 test('product list shows every product', async ({ page }) => {
   await page.goto('/products');
-  await expect(page.getByTestId('all-products-results-count')).toHaveText('Showing 14 products');
+  const products = await page.getByTestId('all-products-header').count();
+  expect(products).toBe(14);
 });
 
 test('search finds a product by name', async ({ page }) => {

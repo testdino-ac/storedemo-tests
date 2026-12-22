@@ -34,6 +34,12 @@ test('a new order appears in My Orders', async ({ page }) => {
   await expect(page.getByTestId('my-orders-product-name').first()).toHaveText(/Epson EF-100/);
 });
 
+test('a new customer sees no orders yet', async ({ page }) => {
+  await signIn(page, 'mia');
+  await openAccount(page, 'My Orders');
+  await expect(page.getByTestId('no-orders-found-title').filter({ visible: true })).toBeVisible();
+});
+
 test('My Orders counts every imported order', async ({ page, request }) => {
   await signIn(page, 'sam');
   const { user } = await (await request.post('/api/login', { data: { email: 'sam@example.com', password: 'demo-store-1' } })).json();
