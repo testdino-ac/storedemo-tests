@@ -1,0 +1,17 @@
+name: Burn-in
+on: pull_request
+jobs:
+  burn-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install chromium --only-shell
+      - name: Run changed tests 10 times, no retries
+        run: npx playwright test --only-changed=origin/${{ github.base_ref }} --repeat-each=10 --retries=0

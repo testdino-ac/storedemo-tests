@@ -12,9 +12,9 @@ test('checkout shows the saved address', async ({ page }) => {
 });
 
 test('checkout adds shipping to the total', async ({ page }) => {
+  await page.route('**/api/cart', route => route.fulfill({ json: { items: 1, boxes: 1, shipping: 4 } }));
   await page.goto('/checkout');
-  await page.waitForTimeout(1500); // the shipping price needs a moment
-  expect(await page.getByTestId('checkout-total-value').innerText()).toBe('$89');
+  await expect(page.getByTestId('checkout-total-value')).toHaveText('$89');
 });
 
 test('an order can be paid on delivery', async ({ page }) => {
